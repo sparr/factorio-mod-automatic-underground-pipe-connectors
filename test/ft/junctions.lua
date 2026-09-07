@@ -79,6 +79,36 @@ describe("a junction underground", function()
             "expected one pipe spent, inventory holds " .. patch.count(PIPE))
     end)
 
+    --- Buildable ground that merely names a cover tile, under the junction path this
+    --- time. basics.lua covers a vanilla pair on the same ground; the arms of a junction
+    --- are a separate route to the same connector code, and 2.1.2 is where they started
+    --- being joined at all. Reported against a Pyanodons server: a junction connector
+    --- laying py-asphalt, which is what that force paves with.
+    test("is joined along its arms without paving ground that did not need it", function()
+        local patch = world.patch()
+        local TILE = "aupc-tests-t-junction"
+        local GROUND = "aupc-tests-covered-ground"
+        patch.paint(GROUND)
+        patch.stock{ [PIPE] = 10, [TILE] = 10 }
+        local left_j = { x = patch.left + 4.5, y = patch.top + 5.5 }
+        local right_j = { x = patch.left + 6.5, y = patch.top + 5.5 }
+        local arm_gap = { x = patch.left + 5.5, y = patch.top + 5.5 }
+        assert.equals(GROUND, patch.tile_at(arm_gap),
+            "setup: the gap is " .. patch.tile_at(arm_gap) .. ", not " .. GROUND)
+        assert.is_not_nil(prototypes.tile[GROUND].default_cover_tile,
+            "setup: the test ground names no cover tile, so it proves nothing")
+
+        patch.build(TILE, left_j, SOUTH, patch.stand)
+        patch.build(TILE, right_j, SOUTH, patch.stand)
+
+        assert.is_not_nil(patch.pipe_at(arm_gap), "the two junctions got no connector")
+        assert.equals(GROUND, patch.tile_at(arm_gap),
+            "the ground was paved over, it is now " .. patch.tile_at(arm_gap))
+        assert.equals(0, #patch.tile_ghosts_at(arm_gap),
+            "a cover tile was laid on ground that did not need it: " ..
+            table.concat(patch.tile_ghosts_at(arm_gap), "+"))
+    end)
+
     --- One placement, two connectors. An X junction dropped between two partners opens
     --- onto a gap on either side, and each is somewhere a pipe belongs, so both get one
     --- and both are paid for. Placing a single connector per build was only ever an
