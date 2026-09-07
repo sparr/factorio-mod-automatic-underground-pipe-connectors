@@ -6,6 +6,7 @@
 #   test/ft/run.sh "quality"             # only tests matching a Lua pattern
 #   test/ft/run.sh -g --no-auto-start    # open a window and pick tests by hand
 #   test/ft/run.sh -g --game-speed 1 "ice gap"   # watch one test at normal speed
+#   test/ft/run.sh --tag-whitelist survey # the tile survey, which is not a test
 #
 # AUPC_FACTORIO    the game binary, if it is not where Steam puts it here
 # AUPC_FT_DATA     the throwaway data directory the run happens in

@@ -554,6 +554,7 @@ script.on_event(
 if script.active_mods["factorio-test"] and script.active_mods["aupc-tests"] then
     require("__factorio-test__/init")({
         "test.ft.prototypes",
+        "test.ft.tile-sweep",
         "test.ft.basics",
         "test.ft.quality",
         "test.ft.junctions",

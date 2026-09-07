@@ -13,7 +13,10 @@ data:extend{
         name = "aupc-tests-covered-ground",
         -- ground_tile alone: a pipe collides with none of this, so it is buildable
         collision_mask = { layers = { ground_tile = true } },
-        default_cover_tile = "foundation",
+        -- Space Age's foundation when it is there; landfill otherwise, which is
+        -- equally illegal here (its condition excludes ground_tile) and lets the
+        -- survey fixture run against a mod set Space Age is not part of.
+        default_cover_tile = mods["space-age"] and "foundation" or "landfill",
         layer = 250,
         subgroup = sand.subgroup,
         order = "z[aupc-tests]-a[covered-ground]",
@@ -36,7 +39,9 @@ local warp = {
     type = "tile",
     name = "aupc-tests-warp-foundation",
     collision_mask = { layers = { ground_tile = true } },
-    default_cover_tile = "empty-space",
+    -- water stands in for empty-space when Space Age is absent: no item places
+    -- either, so neither can be made into a tile ghost, which is the whole point
+    default_cover_tile = mods["space-age"] and "empty-space" or "water",
     is_foundation = true,
     max_health = 50,
     layer = 251,
@@ -59,7 +64,9 @@ local unghostable = {
     -- ammoniacal ocean's shape: a pipe collides with water_tile
     collision_mask = { layers = { water_tile = true, item = true, player = true,
                                   doodad = true, floor = true } },
-    default_cover_tile = "empty-space",
+    -- water stands in for empty-space when Space Age is absent: no item places
+    -- either, so neither can be made into a tile ghost, which is the whole point
+    default_cover_tile = mods["space-age"] and "empty-space" or "water",
     layer = 252,
     subgroup = sand.subgroup,
     order = "z[aupc-tests]-c[unghostable]",

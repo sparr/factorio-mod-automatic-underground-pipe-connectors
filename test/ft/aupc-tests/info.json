@@ -9,7 +9,7 @@
   "description": "Prototypes the Automatic Underground Pipe Connectors test suite builds with: Pipe Plus's junction undergrounds, and tiles whose cover tile the engine refuses to place. Published with the mod's source on GitHub, but never to the mod portal.",
   "dependencies": [
     "base",
-    "space-age",
+    "? space-age",
     "automatic-underground-pipe-connectors"
   ]
 }

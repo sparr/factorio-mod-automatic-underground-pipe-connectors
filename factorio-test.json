@@ -2,6 +2,7 @@
   "modPath": ".",
   "mods": ["quality", "recycler", "elevated-rails", "space-age", "aupc-tests"],
   "test": {
-    "game_speed": 100
+    "game_speed": 100,
+    "tag_blacklist": ["survey"]
   }
 }
