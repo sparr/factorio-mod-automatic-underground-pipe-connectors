@@ -72,8 +72,13 @@ end)
 describe("cover_tile_for", function()
     before_each(support.install_storage)
 
+    -- Ammoniacal ocean with its cover swapped out. Borrowing a real tile's name and
+    -- mask rather than inventing one matters now that the cover has to be legal on the
+    -- target: ice platform names the tiles it may be laid on, and a made-up tile is
+    -- not among them.
     local function tile_with_cover(cover_name)
-        return { name = "made-up", collision_mask = { layers = { water_tile = true } },
+        local ocean = tile_prototypes["ammoniacal-ocean"]
+        return { name = ocean.name, collision_mask = ocean.collision_mask,
                  default_cover_tile = cover_name and tile_prototypes[cover_name] or nil }
     end
 
@@ -169,9 +174,27 @@ describe("cover_tile_for", function()
     end)
 
     it("prefers a per-force override", function()
-        local surface = support.surface{ cover_tiles = { ["ammoniacal-ocean"] = tile_prototypes["foundation"] } }
+        -- water takes landfill by default, and foundation is equally legal there
+        local surface = support.surface{ cover_tiles = { ["water"] = tile_prototypes["foundation"] } }
         assert.equals(tile_prototypes["foundation"],
-            tiles.cover_tile_for(surface, force, tile_prototypes["ammoniacal-ocean"]))
+            tiles.cover_tile_for(surface, force, tile_prototypes["water"]))
+    end)
+
+    -- The Pyanodons report: a force whose paving material is asphalt, and ground that
+    -- looks dry but carries water_tile. Asphalt is barred from water, so the tile ghost
+    -- the mod used to order could never be built, and neither could the connector
+    -- waiting on it. Concrete stands in for asphalt here: same exclusion, same shape.
+    it("refuses an override the game would not let it lay on this ground", function()
+        local surface = support.surface{ cover_tiles = { ["water"] = tile_prototypes["concrete"] } }
+        assert.equals(tile_prototypes["landfill"],
+            tiles.cover_tile_for(surface, force, tile_prototypes["water"]))
+    end)
+
+    it("refuses the tile's own cover when it is illegal there too", function()
+        local unpaveable = { name = "ammoniacal-ocean",
+                             collision_mask = tile_prototypes["ammoniacal-ocean"].collision_mask,
+                             default_cover_tile = tile_prototypes["concrete"] }
+        assert.is_nil(tiles.cover_tile_for(support.surface{}, force, unpaveable))
     end)
 
     it("is nil for a tile that needs no cover", function()

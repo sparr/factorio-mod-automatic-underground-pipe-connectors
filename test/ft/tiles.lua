@@ -92,3 +92,46 @@ describe("an ammoniacal ocean gap between ice platforms", function()
             #covers .. " (" .. table.concat(covers, ", ") .. ")")
     end)
 end)
+
+--- The Pyanodons report: a junction over ground that looks like dry dirt, with a black
+--- tile ghost on it that never becomes a tile. Their force paves with py-asphalt, the
+--- ground carries water_tile despite looking dry, and asphalt is barred from water --
+--- so the cover the mod ordered was one the game would never let anybody build, and the
+--- connector waiting on it was stuck behind it forever. Concrete stands in for asphalt:
+--- same exclusion, same outcome, and no Pyanodons in the test run.
+describe("a force that paves with something the ground will not take", function()
+    test("gets the tile's own cover instead of the impossible one", function()
+        local patch = world.patch()
+        local surface, force = patch.surface, patch.player.force
+        local water = prototypes.tile["water"]
+        local before = surface.get_default_cover_tile(force, water)
+        surface.set_default_cover_tile(force, water, prototypes.tile["concrete"])
+
+        local ok, failure = pcall(function()
+            patch.paint("concrete")
+            patch.paint_at("water", patch.gap)
+            patch.stock{}
+            assert.equals("water", patch.tile_at(),
+                "setup: the gap is " .. patch.tile_at() .. ", not water")
+            assert.equals("concrete",
+                surface.get_default_cover_tile(force, water).name,
+                "setup: the force override did not take")
+
+            patch.build_ghost(UNDERGROUND, patch.a, SOUTH)
+            patch.build_ghost(UNDERGROUND, patch.b, NORTH)
+
+            local covers = patch.tile_ghosts_at()
+            assert.equals(1, #covers,
+                "expected one cover tile ghost, found " .. #covers ..
+                " (" .. table.concat(covers, ", ") .. ")")
+            assert.equals("landfill", covers[1],
+                "expected the tile's own cover, found " .. covers[1] ..
+                ", which the game would never let anyone build here")
+            assert.equals(PIPE, patch.ghost_at(),
+                "expected a pipe ghost, found " .. tostring(patch.ghost_at()))
+        end)
+
+        surface.set_default_cover_tile(force, water, before)
+        if not ok then error(failure) end
+    end)
+end)
