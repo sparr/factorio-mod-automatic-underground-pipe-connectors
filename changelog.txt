@@ -1,6 +1,11 @@
 ---------------------------------------------------------------------------------------------------
 Version: 2.1.3
 Date: ????
+  Bugfixes:
+    - Stop laying a paving tile where the game would never let you build one. A
+      connector over ground that needs covering now uses a tile that is actually
+      allowed there, or leaves the gap alone, instead of ordering a tile ghost that
+      can never be finished and a pipe ghost stuck waiting behind it
 ---------------------------------------------------------------------------------------------------
 Version: 2.1.2
 Date: 2026-09-06
