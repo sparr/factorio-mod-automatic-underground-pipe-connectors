@@ -1,6 +1,12 @@
 ---------------------------------------------------------------------------------------------------
 Version: 2.0.15
 Date: ????
+  Bugfixes:
+    - Stop paving ground a pipe can sit on. A connector on ordinary buildable ground
+      no longer gets a cover tile laid under it, and is no longer downgraded to a
+      ghost, just because a cover tile is on record for that ground
+    - Connect on modded ground that names a default cover tile, such as Moshine dry
+      swamp, instead of placing nothing at all
 ---------------------------------------------------------------------------------------------------
 Version: 2.0.14
 Date: 2026-09-05
