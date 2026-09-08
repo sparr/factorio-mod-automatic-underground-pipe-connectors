@@ -1,6 +1,6 @@
 ---------------------------------------------------------------------------------------------------
 Version: 2.0.15
-Date: ????
+Date: 2026-09-08
   Bugfixes:
     - Stop paving ground a pipe can sit on. A connector on ordinary buildable ground
       no longer gets a cover tile laid under it, and is no longer downgraded to a
