@@ -10,6 +10,10 @@ Date: ????
     - Refuse a cover tile that could never be laid down, rather than crashing on it.
       Warptorio names empty-space as the cover for every tile it makes destructible,
       and asking the game for a ghost of that is an error, not an answer
+    - Stop laying a paving tile where the game would never let you build one. A
+      connector over ground that needs covering now uses a tile that is actually
+      allowed there, or leaves the gap alone, instead of ordering a tile ghost that
+      can never be finished and a pipe ghost stuck waiting behind it
 ---------------------------------------------------------------------------------------------------
 Version: 2.0.14
 Date: 2026-09-05

@@ -366,6 +366,85 @@ local function fixture_unghostable_cover()
     end)
 end
 
+--- The Pyanodons report: a force that paves with asphalt, and a gap the pipe really
+--- cannot sit on. Asphalt is barred from anything carrying water_tile, so the cover the
+--- mod used to order was one the game would never let anybody build, and the connector
+--- waiting on it was stuck behind it forever. Concrete stands in for asphalt: same
+--- exclusion, same outcome, and no Pyanodons in this run.
+local function fixture_illegal_force_cover()
+    begin("a cover the ground will not take falls through to the one it will")
+    step("put water in the gap and point the force's cover for it at concrete", function()
+        paint("concrete")
+        paint("water", { left = world.left + 6, top = 5, width = 1, height = 1 })
+        stock{}
+        world.surface.set_default_cover_tile(
+            world.player.force, prototypes.tile["water"], prototypes.tile["concrete"])
+        check(tile_at_gap() == "water", "setup: the gap is " .. tile_at_gap() .. ", not water")
+        local override = world.surface.get_default_cover_tile(
+            world.player.force, prototypes.tile["water"])
+        check(override ~= nil and override.name == "concrete",
+            "setup: the force override did not take")
+    end)
+    step("shift-build underground A, facing south", function()
+        build_ghost(UNDERGROUND, world.a, defines.direction.south)
+    end)
+    step("shift-build underground B facing north", function()
+        build_ghost(UNDERGROUND, world.b, defines.direction.north)
+    end)
+    step("check the gap got landfill rather than the impossible concrete", function()
+        local covers = tile_ghosts_at_gap()
+        note("tile ghosts: " .. (#covers > 0 and table.concat(covers, "+") or "none"))
+        check(#covers == 1, "expected one cover tile ghost, found " .. #covers)
+        check(covers[1] == "landfill",
+            "expected the tile's own cover, found " .. tostring(covers[1]) ..
+            ", which the game would never let anyone build here")
+        check(ghost_at_gap() == PIPE,
+            "expected a pipe ghost, found " .. tostring(ghost_at_gap()))
+    end)
+    step("put the force override back", function()
+        world.surface.set_default_cover_tile(
+            world.player.force, prototypes.tile["water"], nil)
+    end)
+end
+
+--- The same report from the other end: the engine keeps a per-force record of the last
+--- tile used to cover a given tile, and hands it back for ordinary buildable ground. A
+--- force with asphalt on record was getting an asphalt tile ghost under every connector,
+--- and a ghost connector instead of the pipe it had just paid for.
+local function fixture_force_cover_on_buildable_ground()
+    begin("a cover on record for buildable ground is left on the shelf")
+    step("paint refined concrete and point the force's cover for it at concrete", function()
+        paint("refined-concrete")
+        stock{ [PIPE] = 10, [UNDERGROUND] = 10, ["concrete"] = 10 }
+        world.surface.set_default_cover_tile(world.player.force,
+            world.surface.get_tile(world.gap.x, world.gap.y).prototype,
+            prototypes.tile["concrete"])
+        local override = world.surface.get_default_cover_tile(world.player.force,
+            world.surface.get_tile(world.gap.x, world.gap.y).prototype)
+        check(override ~= nil and override.name == "concrete",
+            "setup: the force override did not take")
+    end)
+    step("build underground A, facing south", function()
+        build_real(UNDERGROUND, world.a, defines.direction.south)
+    end)
+    step("build underground B facing north", function()
+        build_real(UNDERGROUND, world.b, defines.direction.north)
+    end)
+    step("check the gap was not paved and the pipe is real", function()
+        local covers = tile_ghosts_at_gap()
+        note("gap tile: " .. tile_at_gap() ..
+             ", tile ghosts: " .. (#covers > 0 and table.concat(covers, "+") or "none"))
+        check(#covers == 0, "the gap was paved with " .. table.concat(covers, "+"))
+        check(pipe_at_gap() ~= nil, "no real pipe was placed in the gap")
+        check(ghost_at_gap() == nil, "a ghost was placed instead of a real pipe")
+        check(count("concrete") == 10, "a cover tile was spent on ground that needed none")
+    end)
+    step("put the force override back", function()
+        world.surface.set_default_cover_tile(world.player.force,
+            world.surface.get_tile(world.gap.x, world.gap.y).prototype, nil)
+    end)
+end
+
 --- Buildable ground that merely names a cover tile. The mod used to read
 --- default_cover_tile as "this ground needs covering", try to place a cover tile ghost
 --- the game refuses, and bail out, so nothing appeared at all. Reported against
@@ -930,6 +1009,8 @@ fixture_plain_ground()
 fixture_covered_ground()
 fixture_warp_foundation()
 fixture_unghostable_cover()
+fixture_illegal_force_cover()
+fixture_force_cover_on_buildable_ground()
 fixture_ice_gap_with_cover()
 fixture_ice_gap_without_cover()
 fixture_ghost_neighbour()

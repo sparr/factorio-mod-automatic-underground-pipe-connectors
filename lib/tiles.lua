@@ -31,21 +31,6 @@ local function tile_can_be_ghosted(tile_prototype)
     return tile_item_name(tile_prototype.name) ~= false
 end
 
---- Find the tile that covers another tile, if any.
---- A per-force override set by another mod wins over the tile prototype's own default,
---- but only while it names something that could actually be laid down.
----@param surface LuaSurface
----@param force LuaForce
----@param tile_prototype LuaTilePrototype
----@return LuaTilePrototype?
-local function cover_tile_for(surface, force, tile_prototype)
-    local override = surface.get_default_cover_tile(force, tile_prototype)
-    if tile_can_be_ghosted(override) then return override end
-    local default_cover = tile_prototype.default_cover_tile
-    if tile_can_be_ghosted(default_cover) then return default_cover end
-    return nil
-end
-
 --- Is this tile in the way of an entity, so that something has to be laid over it first?
 --- Not the same question as whether the tile names a cover tile. `default_cover_tile` only
 --- says which tile to use *if* the player wants to pave, and modded ground tiles set it while
@@ -91,6 +76,31 @@ local function tile_can_cover(cover_tile_prototype, target_tile_prototype)
         return false
     end
     return true
+end
+
+--- Find the tile that covers another tile, if any.
+--- A per-force override set by another mod wins over the tile prototype's own default,
+--- but only while it names something that could actually be laid down *here*. Both
+--- questions have to be asked: a cover can be perfectly buildable in general and still
+--- be illegal on this particular ground, and ordering a ghost of it leaves the player
+--- with a connector that can never be finished.
+---@param surface LuaSurface
+---@param force LuaForce
+---@param tile_prototype LuaTilePrototype
+---@return LuaTilePrototype?
+local function cover_tile_for(surface, force, tile_prototype)
+    ---@param candidate LuaTilePrototype?
+    ---@return boolean
+    local function usable(candidate)
+        return candidate ~= nil
+            and tile_can_be_ghosted(candidate)
+            and tile_can_cover(candidate, tile_prototype)
+    end
+    local override = surface.get_default_cover_tile(force, tile_prototype)
+    if usable(override) then return override end
+    local default_cover = tile_prototype.default_cover_tile
+    if usable(default_cover) then return default_cover end
+    return nil
 end
 
 --- Find a tile to cover a meltable tile with, so that a pipe can sit on it.
