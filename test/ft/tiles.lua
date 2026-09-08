@@ -135,3 +135,43 @@ describe("a force that paves with something the ground will not take", function(
         if not ok then error(failure) end
     end)
 end)
+
+--- The same report from the other end. The engine keeps a per-force record of the last
+--- tile used to cover a given tile and hands it back through get_default_cover_tile,
+--- for ordinary buildable ground as much as for anything else. A Pyanodons force with
+--- asphalt on record was getting an asphalt tile ghost under every connector, and a
+--- ghost connector rather than the pipe it had just paid for. The pipe fits here, so
+--- there is nothing to cover and nothing to spend.
+describe("a force with a cover tile on record for ground the pipe can sit on", function()
+    test("leaves the gap alone", function()
+        local patch = world.patch()
+        local surface, force = patch.surface, patch.player.force
+        patch.paint("refined-concrete")
+        -- whatever the paint actually became: Aquilo freezes a tile on contact
+        local ground = surface.get_tile(patch.gap.x, patch.gap.y).prototype
+        local before = surface.get_default_cover_tile(force, ground)
+        surface.set_default_cover_tile(force, ground, prototypes.tile["concrete"])
+
+        local ok, failure = pcall(function()
+            patch.stock{ [PIPE] = 10, [UNDERGROUND] = 10, ["concrete"] = 10 }
+            assert.equals("concrete", surface.get_default_cover_tile(force, ground).name,
+                "setup: the force override did not take")
+
+            patch.build(UNDERGROUND, patch.a, SOUTH)
+            patch.build(UNDERGROUND, patch.b, NORTH)
+
+            local covers = patch.tile_ghosts_at()
+            assert.equals(0, #covers,
+                "the gap was paved with " .. table.concat(covers, ", "))
+            assert.is_true(world.same_tile(patch.tile_at(), "refined-concrete"),
+                "the ground under the gap was changed to " .. patch.tile_at())
+            assert.is_not_nil(patch.pipe_at(), "no real pipe was placed in the gap")
+            assert.is_nil(patch.ghost_at(), "a ghost was placed where a real pipe should fit")
+            assert.equals(10, patch.count("concrete"),
+                "a cover tile was spent on ground that needed none")
+        end)
+
+        surface.set_default_cover_tile(force, ground, before)
+        if not ok then error(failure) end
+    end)
+end)
