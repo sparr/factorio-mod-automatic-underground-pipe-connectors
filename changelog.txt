@@ -7,6 +7,9 @@ Date: ????
       ghost, just because a cover tile is on record for that ground
     - Connect on modded ground that names a default cover tile, such as Moshine dry
       swamp, instead of placing nothing at all
+    - Refuse a cover tile that could never be laid down, rather than crashing on it.
+      Warptorio names empty-space as the cover for every tile it makes destructible,
+      and asking the game for a ghost of that is an error, not an answer
 ---------------------------------------------------------------------------------------------------
 Version: 2.0.14
 Date: 2026-09-05
