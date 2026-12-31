@@ -387,9 +387,7 @@ local function on_built_entity(event)
         if inventory then
             inventory.remove({name=pipe_item_name, count=1, quality=connector_quality})
         else
-            player.print("Placed a pipe for free. This shouldn't happen. Please report a bug on "
-                .. "the Automatic Underground Pipe Connectors mod discussion page or github issue "
-                .. "tracker, including your game save.")
+            player.print({"automatic-underground-pipe-connectors-messages.free-pipe"})
         end
     end
 
